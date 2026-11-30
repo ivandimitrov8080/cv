@@ -49,7 +49,7 @@ capabilities = [web4ai]
 def next_lead() -> Lead | None:
     with db.atomic():
         lead = Lead.get(Lead.state == LeadState.NEW)
-        Lead.update(state=LeadState.PROCESSING, updated=datetime.now).where(Lead.url == lead.url).execute()
+        Lead.update(state=LeadState.PROCESSING, updated=datetime.now()).where(Lead.url == lead.url).execute()
     return lead
 
 def read_profile():

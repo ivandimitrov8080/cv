@@ -92,7 +92,7 @@ def save_leads(leads: list[SearchResultSchema]) -> list[Lead]:
 
 def update_after_apply(lead: ApplyResultSchema, url: str):
     with db.atomic():
-        Lead.update(state=lead.state, updated=datetime.now).where(Lead.url == url).execute()
+        Lead.update(state=lead.state, updated=datetime.now()).where(Lead.url == url).execute()
         for c in lead.comments:
             Comment.create(lead=url, value=c)
 
