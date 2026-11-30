@@ -5,4 +5,4 @@ db = "~/src/cv/data/leads.db"
 key_cmd = "pass dev/deepseek.com/key"
 version = "deepseek-v4-flash"
 thinking = true
-threads = 10
+threads = 1

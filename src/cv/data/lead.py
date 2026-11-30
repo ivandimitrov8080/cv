@@ -48,16 +48,17 @@ class Tag(BaseModel):
     value = CharField(choices=[(c.value, c.name) for c in LeadTag])
     created = DateTimeField(default=datetime.now)
 
-class LeadSchema(pydantic.BaseModel):
+class SearchResultSchema(pydantic.BaseModel):
     url: str
     title: str
     description: str
-    state: LeadState = LeadState.NEW
-    comments: list[str] = pydantic.Field(default_factory=list)
     tags: list[LeadTag] = pydantic.Field(default_factory=list)
 
+class ApplyResultSchema(pydantic.BaseModel):
+    state: LeadState = LeadState.APPLIED
+    comments: list[str] = pydantic.Field(default_factory=list)
 
-def save_leads(leads: list[LeadSchema]) -> list[Lead]:
+def save_leads(leads: list[SearchResultSchema]) -> list[Lead]:
     by_url = {lead.url: lead for lead in leads}
     if not by_url:
         return []
@@ -74,7 +75,7 @@ def save_leads(leads: list[LeadSchema]) -> list[Lead]:
         Lead(url=s.url,
              title=s.title,
              description=s.description,
-             state=LeadState(s.state).value)
+             state=LeadState.NEW)
         for s in fresh
     ]
 
@@ -84,26 +85,13 @@ def save_leads(leads: list[LeadSchema]) -> list[Lead]:
             [Tag(lead=r.url, value=LeadTag(t).value) for r, s in zip(rows, fresh) for t in s.tags],
             batch_size=100,
         ) if any(s.tags for s in fresh) else None
-        Comment.bulk_create(
-            [Comment(lead=r.url, value=c) for r, s in zip(rows, fresh) for c in s.comments],
-            batch_size=100,
-        ) if any(s.comments for s in fresh) else None
 
     return rows
 
 
-def update_lead(lead: LeadSchema):
+def update_after_apply(lead: ApplyResultSchema, url: str):
     with db.atomic():
-        Lead.update(
-            title=lead.title,
-            description=lead.description,
-            state=LeadState(lead.state),
-        ).where(Lead.url == lead.url).execute()
-        Tag.delete().where(Tag.lead == lead.url).execute()
-        Comment.delete().where(Comment.lead == lead.url).execute()
-        for t in lead.tags:
-            Tag.create(lead=lead.url, value=LeadTag(t).value)
+        Lead.update(state=lead.state).where(Lead.url == url).execute()
         for c in lead.comments:
-            Comment.create(lead=lead.url, value=c)
-        return Lead.get(Lead.url == lead.url)
+            Comment.create(lead=url, value=c)
 
