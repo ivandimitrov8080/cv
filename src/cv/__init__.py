@@ -12,6 +12,7 @@ from pydantic_ai.models.openai import OpenAIChatModel, OpenAIChatModelSettings
 from pydantic_ai.providers.deepseek import DeepSeekProvider
 
 from cv.config import Config, parse_config
+from cv.web import serve
 from cv.data import db, init_db
 from cv.data.lead import (
     ApplyResultSchema,
@@ -125,7 +126,10 @@ async def go_search() -> None:
 
 def main() -> None:
     setup()
-    if argv[1] == "apply":
-        run(go_apply())
-    else:
-        run(go_search())
+    match argv[1]:
+        case "apply":
+            run(go_apply())
+        case "app":
+            serve()
+        case _:
+            run(go_search())
