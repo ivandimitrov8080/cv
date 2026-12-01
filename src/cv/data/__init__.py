@@ -1,6 +1,6 @@
 from os.path import expanduser
 
-from peewee import DatabaseProxy, Model, SqliteDatabase
+from peewee import DatabaseProxy, Model
 from playhouse.pool import PooledSqliteDatabase
 
 DEFAULT_DB = ":memory:"
@@ -13,6 +13,7 @@ class BaseModel(Model):
 
 from cv.config import Config
 from cv.data.lead import Comment, Lead, Tag
+
 
 def init_db(cfg: Config):
     db_path = expanduser(cfg.data.db) or DEFAULT_DB

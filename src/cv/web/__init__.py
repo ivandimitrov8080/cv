@@ -3,6 +3,7 @@ from peewee import prefetch
 
 from cv.data.lead import Comment, Lead, Tag
 
+
 def snapshot() -> list[dict]:
     return [{
         "url": l.url,
