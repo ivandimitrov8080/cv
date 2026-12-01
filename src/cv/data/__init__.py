@@ -10,7 +10,7 @@ DEFAULT_DB = ":memory:"
 db = DatabaseProxy()
 
 class BaseModel(Model):
-    id = CharField(unique=True, primary_key=True, default=uuid8())
+    id = CharField(unique=True, primary_key=True, default=uuid8)
     created_at = DateTimeField(default=datetime.now)
     updated_at = DateTimeField(default=datetime.now)
 
