@@ -97,6 +97,7 @@
                     chromium-sandboxed
                     itempipe
                     visidata
+                    sqlite
                   ];
                 }
               )
