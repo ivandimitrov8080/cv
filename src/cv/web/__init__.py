@@ -9,12 +9,12 @@ def snapshot() -> list[dict]:
         "url": l.url,
         "title": l.title,
         "state": l.state,
-        "created": l.created.strftime("%Y-%m-%d %H:%M"),
+        "created_at": l.created_at.strftime("%Y-%m-%d %H:%M"),
         "updated": l.updated.strftime("%Y-%m-%d %H:%M"),
         "tags": " ".join(t.value for t in l.tags),
         "comments": "\n".join(c.value for c in l.comments),   # join here, not in HTML
     } for l in prefetch(
-        Lead.select().order_by(Lead.updated.desc()),
+        Lead.select().order_by(Lead.updated_at.desc()),
         Comment.select(), Tag.select(),
     )]
 
@@ -22,7 +22,7 @@ def snapshot() -> list[dict]:
 COLUMNS = [
     {"name": "title",    "label": "Title",    "field": "title",    "align": "left", "sortable": True},
     {"name": "state",    "label": "State",    "field": "state",    "align": "left"},
-    {"name": "created",  "label": "Created",  "field": "created",  "align": "left", "sortable": True},
+    {"name": "created_at",  "label": "Created",  "field": "created_at",  "align": "left", "sortable": True},
     {"name": "updated",  "label": "Updated",  "field": "updated",  "align": "left", "sortable": True},
     {"name": "tags",     "label": "Tags",     "field": "tags",     "align": "left"},
     {"name": "comments", "label": "Comments", "field": "comments", "align": "left"},

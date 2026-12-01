@@ -52,13 +52,9 @@ class Question(BaseModel):
     answer_type = CharField(max_length=32, index=True)
     category = CharField(max_length=64, null=True, index=True)
 
-    created_at = DateTimeField(default=datetime.now)
-    updated_at = DateTimeField(default=datetime.now)
-
     def save(self, *args, **kwargs):
         if not self.normalized_text:
             self.normalized_text = normalize_text(self.canonical_text)
-        self.updated_at = datetime.now()
         return super().save(*args, **kwargs)
 
 
@@ -71,8 +67,6 @@ class QuestionVariant(BaseModel):
     variant_text = TextField()
     normalized_text = TextField(index=True)
     source = CharField(max_length=64, null=True, index=True)
-
-    created_at = DateTimeField(default=datetime.now)
 
     def save(self, *args, **kwargs):
         if not self.normalized_text:
@@ -97,9 +91,6 @@ class Answer(BaseModel):
     # None = unconditional answer.
     # Example: {"country": "US"} or {"job_family": "engineering"}
     conditions_json = JSONField(null=True)
-
-    created_at = DateTimeField(default=datetime.now)
-    updated_at = DateTimeField(default=datetime.now)
 
     def save(self, *args, **kwargs):
         self.updated_at = datetime.now()

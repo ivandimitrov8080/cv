@@ -34,12 +34,6 @@ class Lead(BaseModel):
         default=LeadState.NEW,
         choices=[(c.value, c.name) for c in LeadState]
     )
-    def save(self, *args, **kwargs):
-        self.updated_at = datetime.now()
-        return super().save(*args, **kwargs)
-
-    created_at = DateTimeField(default=datetime.now)
-    updated_at = DateTimeField(default=datetime.now)
     comments: list[Comment]
     tags: list[Tag]
 
