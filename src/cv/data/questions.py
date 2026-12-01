@@ -1,7 +1,7 @@
 import operator
 from functools import reduce
 
-from peewee import Case, ForeignKeyField, TextField, Value, fn, prefetch
+from peewee import BooleanField, Case, ForeignKeyField, TextField, Value, fn, prefetch
 
 from cv.data import BaseModel
 
@@ -10,9 +10,9 @@ STOPWORDS = frozenset(["a", "about", "above", "after", "again", "against", "all"
 def _keywords(text: str) -> list[str]:
     return [w for w in (t.lower() for t in text.split()) if w and w not in STOPWORDS]
 
-
 class Question(BaseModel):
     text = TextField()
+    rejected = BooleanField(default=False)
     answers: list[Answer]
 
 class Answer(BaseModel):
@@ -21,8 +21,17 @@ class Answer(BaseModel):
         backref="answers",
         on_delete="CASCADE",
     )
-
     text = TextField()
+    notes: list[AnswerNote]
+
+class AnswerNote(BaseModel):
+    answer = ForeignKeyField(
+        Answer,
+        backref="notes",
+        on_delete="CASCADE"
+    )
+    text = TextField()
+
 
 class QuestionToolSchema:
     question: str
@@ -64,4 +73,3 @@ def find_all_questions(text: str) -> list[Question]:
              .select()
              .where(reduce(operator.or_, conds)))
     return query.execute()
-

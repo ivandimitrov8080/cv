@@ -12,6 +12,7 @@ def serve() -> None:
     @ui.page("/")
     def index():
         table_for(Lead, related={Comment: "value", Tag: "value"})
+
     @ui.page("/questions")
     def questions():
         table_for(Question, related={Answer: "text"})
