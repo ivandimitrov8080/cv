@@ -3,6 +3,8 @@ from os.path import expanduser
 from peewee import DatabaseProxy, Model
 from playhouse.pool import PooledSqliteDatabase
 
+from cv.data.questions import Answer, Question, QuestionVariant
+
 DEFAULT_DB = ":memory:"
 
 db = DatabaseProxy()
@@ -22,4 +24,4 @@ def init_db(cfg: Config):
                                     stale_timeout=300)
     db.initialize(database)
     database.connect(reuse_if_open=True)
-    database.create_tables([Lead, Comment, Tag])
+    database.create_tables([Lead, Comment, Tag, Question, QuestionVariant, Answer])
