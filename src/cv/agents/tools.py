@@ -1,4 +1,10 @@
-from cv.data.questions import Question, QuestionToolSchema, find_all_questions, to_tool_schema, find_questions_with_answers
+from cv.data.questions import (
+    Question,
+    QuestionToolSchema,
+    find_all_questions,
+    find_questions_with_answers,
+    to_tool_schema,
+)
 
 
 def read_all_questions(question: str) -> list[QuestionToolSchema]:
