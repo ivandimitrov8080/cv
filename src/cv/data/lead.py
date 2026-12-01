@@ -34,8 +34,12 @@ class Lead(BaseModel):
         default=LeadState.NEW,
         choices=[(c.value, c.name) for c in LeadState]
     )
-    created = DateTimeField(default=datetime.now)
-    updated = DateTimeField(default=datetime.now)
+    def save(self, *args, **kwargs):
+        self.updated_at = datetime.now()
+        return super().save(*args, **kwargs)
+
+    created_at = DateTimeField(default=datetime.now)
+    updated_at = DateTimeField(default=datetime.now)
     comments: list[Comment]
     tags: list[Tag]
 
@@ -92,12 +96,12 @@ def save_leads(leads: list[SearchResultSchema]) -> list[Lead]:
 
 def update_after_apply(url: str, lead: ApplyResultSchema):
     with db.atomic():
-        Lead.update(state=lead.state, updated=datetime.now()).where(Lead.url == url).execute()
+        Lead.update(state=lead.state).where(Lead.url == url).execute()
         for c in lead.comments:
             Comment.create(lead=url, value=c)
 
 def next_lead() -> Lead | None:
     with db.atomic():
         lead = Lead.get(Lead.state == LeadState.NEW)
-        Lead.update(state=LeadState.PROCESSING, updated=datetime.now()).where(Lead.url == lead.url).execute()
+        Lead.update(state=LeadState.PROCESSING).where(Lead.url == lead.url).execute()
     return lead
