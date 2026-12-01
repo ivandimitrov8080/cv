@@ -1,9 +1,8 @@
-from os.path import expanduser
 from datetime import datetime
-from peewee import DatabaseProxy, Model, DateTimeField
-from playhouse.pool import PooledSqliteDatabase
+from os.path import expanduser
 
-from cv.data.questions import Answer, Question, QuestionVariant
+from peewee import DatabaseProxy, DateTimeField, Model
+from playhouse.pool import PooledSqliteDatabase
 
 DEFAULT_DB = ":memory:"
 
@@ -19,6 +18,8 @@ class BaseModel(Model):
 
 from cv.config import Config
 from cv.data.lead import Comment, Lead, Tag
+from cv.data.questions import Answer, Question, QuestionVariant
+
 
 def install_touch_triggers(database: PooledSqliteDatabase, models: list[BaseModel]):
     for model in models:

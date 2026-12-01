@@ -1,17 +1,18 @@
-from cv.data import BaseModel
-from datetime import datetime
 import re
 import unicodedata
+from datetime import datetime
 
 from peewee import (
-    TextField,
+    BooleanField,
     CharField,
     ForeignKeyField,
-    BooleanField,
     IntegerField,
-    DateTimeField,
+    TextField,
 )
 from playhouse.sqlite_ext import JSONField
+
+from cv.data import BaseModel
+
 
 def normalize_text(value: str) -> str:
     """Conservative normalization for exact/alias lookup."""
