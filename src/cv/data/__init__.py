@@ -1,7 +1,8 @@
 from datetime import datetime
 from os.path import expanduser
+from uuid import uuid8
 
-from peewee import DatabaseProxy, DateTimeField, Model
+from peewee import CharField, DatabaseProxy, DateTimeField, Model
 from playhouse.pool import PooledSqliteDatabase
 
 DEFAULT_DB = ":memory:"
@@ -9,6 +10,7 @@ DEFAULT_DB = ":memory:"
 db = DatabaseProxy()
 
 class BaseModel(Model):
+    id = CharField(unique=True, primary_key=True, default=uuid8())
     created_at = DateTimeField(default=datetime.now)
     updated_at = DateTimeField(default=datetime.now)
 
@@ -18,7 +20,7 @@ class BaseModel(Model):
 
 from cv.config import Config
 from cv.data.lead import Comment, Lead, Tag
-from cv.data.questions import Answer, Question, QuestionVariant
+from cv.data.questions import Answer, Question
 
 
 def install_touch_triggers(database: PooledSqliteDatabase, models: list[BaseModel]):
@@ -45,6 +47,6 @@ def init_db(cfg: Config):
                                     stale_timeout=300)
     db.initialize(database)
     database.connect(reuse_if_open=True)
-    models = [Lead, Comment, Tag, Question, QuestionVariant, Answer]
+    models = [Lead, Comment, Tag, Question, Answer]
     database.create_tables(models)
     install_touch_triggers(database, models)
