@@ -1,4 +1,5 @@
 import operator
+import pydantic
 from functools import reduce
 
 from peewee import BooleanField, Case, ForeignKeyField, TextField, Value, fn, prefetch
@@ -33,15 +34,12 @@ class AnswerNote(BaseModel):
     text = TextField()
 
 
-class QuestionToolSchema:
+class QuestionToolSchema(pydantic.BaseModel):
     question: str
     answers: list[str]
 
 def to_tool_schema(question: Question):
-    res = QuestionToolSchema()
-    res.question = question.text
-    res.answers = [x.text for x in question.answers]
-    return res
+    return QuestionToolSchema(question=question.text, answers=[x.text for x in question.answers])
 
 def _has_answer():
     return fn.EXISTS(Answer.select().where(Answer.question == Question.id))
