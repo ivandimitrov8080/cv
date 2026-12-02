@@ -1,7 +1,7 @@
 import operator
-import pydantic
 from functools import reduce
 
+import pydantic
 from peewee import BooleanField, Case, ForeignKeyField, TextField, Value, fn, prefetch
 
 from cv.data import BaseModel

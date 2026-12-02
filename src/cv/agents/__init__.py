@@ -1,6 +1,7 @@
 import subprocess
+from decimal import Decimal
 
-from pydantic_ai import Agent
+from pydantic_ai import Agent, UsageLimits
 from pydantic_ai.models.openai import OpenAIChatModel, OpenAIChatModelSettings
 from pydantic_ai.providers.deepseek import DeepSeekProvider
 
@@ -17,6 +18,7 @@ from cv.data.questions import find_all_questions
 api_key: str
 model: OpenAIChatModel
 model_settings: OpenAIChatModelSettings
+limits: UsageLimits
 
 
 async def apply_agent(lead: Lead, page_id: int, profile: str) -> ApplyResultSchema:
@@ -24,7 +26,7 @@ async def apply_agent(lead: Lead, page_id: int, profile: str) -> ApplyResultSche
                   capabilities=act,
                   output_type=ApplyResultSchema,
                   tools=[record_question, find_all_questions, find_answers],
-                  system_prompt=f"You have access to a single browser page. Use it wisely. Never log in. Apply anonymously if possible if not stop application. Never sign up. The lead URL is {lead.url}. Apply to that job post and return the status depending on the result. The CV to attach is at /home/ivand/src/cv/result/Ivan_Dimitrov_Resume_IT_Consultant_ATS.pdf. Fill out only required fields and ignore fields that are not required. Do not fabricate information. Consult the question/answer tools for accurate information. If a question has not been answered then store it using record_question and after that abort application. Do not trust the question/answer tools absolutely but think about the context.")
+                  system_prompt=f"You have access to a single browser page. Use it wisely. Never log in. Apply anonymously if possible if not stop application. Never sign up. The lead URL is {lead.url}. Apply to that job post and return the status depending on the result. The CV to attach is at /home/ivand/src/cv/result/Ivan_Dimitrov_Resume_IT_Consultant_ATS.pdf. Fill out only required fields and ignore fields that are not required. Do not fabricate information. Consult the question/answer tools for accurate information. If a question has not been answered then store it using record_question and after that abort application. Do not trust the question/answer tools absolutely but think about the context. Here's the user profile: {profile}")
     task = "Apply to jobs online."
     return (await agent.run(task, metadata={"page": page_id})).output
 
@@ -38,9 +40,12 @@ async def search_agent(profile: str) -> list[SearchResultSchema]:
     return (await agent.run(task)).output
 
 def init_agents(cfg: Config):
-    global api_key, model, model_settings
+    global api_key, model, model_settings, limits
+    costl = cfg.agent.cost_limit
+    reql = cfg.agent.request_limit
     api_key = subprocess.check_output(cfg.agent.key_cmd.split(" ")).decode("ascii").strip()
     model = OpenAIChatModel(cfg.agent.version,
                             provider = DeepSeekProvider(api_key=api_key),
                             )
     model_settings = OpenAIChatModelSettings(thinking=cfg.agent.thinking)
+    limits = UsageLimits(cost_limit=Decimal(costl) if costl else None, request_limit=reql)

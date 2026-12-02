@@ -15,6 +15,8 @@ class AgentConfig:
     version: str
     thinking: bool
     threads: int
+    request_limit: int | None
+    cost_limit: int | None
 
 @dataclass(frozen=True, config=ConfigDict(extra="forbid"))
 class Config:

@@ -6,3 +6,5 @@ key_cmd = "pass dev/deepseek.com/key"
 version = "deepseek-v4-flash"
 thinking = true
 threads = 1
+request_limit = 150
+cost_limit = 1
