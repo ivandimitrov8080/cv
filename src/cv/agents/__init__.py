@@ -1,5 +1,4 @@
 import subprocess
-from decimal import Decimal
 
 from pydantic_ai import Agent, UsageLimits
 from pydantic_ai.models.openai import OpenAIChatModel, OpenAIChatModelSettings

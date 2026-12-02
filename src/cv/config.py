@@ -1,6 +1,6 @@
-from decimal import Decimal
 import os
 import tomllib
+from decimal import Decimal
 
 from pydantic import ConfigDict, TypeAdapter
 from pydantic.dataclasses import dataclass
