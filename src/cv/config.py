@@ -1,3 +1,4 @@
+from decimal import Decimal
 import os
 import tomllib
 
@@ -16,7 +17,7 @@ class AgentConfig:
     thinking: bool
     threads: int
     request_limit: int | None
-    cost_limit: int | None
+    cost_limit: Decimal | None
 
 @dataclass(frozen=True, config=ConfigDict(extra="forbid"))
 class Config:

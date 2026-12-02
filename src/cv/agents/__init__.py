@@ -41,11 +41,10 @@ async def search_agent(profile: str) -> list[SearchResultSchema]:
 
 def init_agents(cfg: Config):
     global api_key, model, model_settings, limits
-    costl = cfg.agent.cost_limit
-    reql = cfg.agent.request_limit
     api_key = subprocess.check_output(cfg.agent.key_cmd.split(" ")).decode("ascii").strip()
     model = OpenAIChatModel(cfg.agent.version,
                             provider = DeepSeekProvider(api_key=api_key),
                             )
     model_settings = OpenAIChatModelSettings(thinking=cfg.agent.thinking)
-    limits = UsageLimits(cost_limit=Decimal(costl) if costl else None, request_limit=reql)
+    limits = UsageLimits(cost_limit=cfg.agent.cost_limit,
+                         request_limit=cfg.agent.request_limit)
