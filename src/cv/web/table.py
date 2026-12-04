@@ -1,5 +1,5 @@
 from nicegui import run, ui
-from peewee import ForeignKeyField, prefetch, BooleanField
+from peewee import BooleanField, ForeignKeyField, prefetch
 
 
 def _backref(model, child) -> str:
@@ -15,7 +15,7 @@ def table_for(
     related: dict[type, str] | None = None,
     editable: set[str] | None = None,
     limit: int = 500,
-    ignore = []
+    hide: set[str] | None = None
 ) -> ui.table:
     fields = model._meta.sorted_fields
     pk = model._meta.primary_key.name
@@ -88,7 +88,7 @@ def table_for(
              "field": f.name,
              "align": "left",
              "sortable": True}
-            for f in fields if f.name not in ignore
+            for f in fields if f.name not in hide if hide
         ] + [
             {"name": name,
              "label": name.replace("_", " ").title(),

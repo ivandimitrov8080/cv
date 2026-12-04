@@ -47,11 +47,11 @@ def serve() -> None:
     @ui.page("/leads")
     def leads():
         topbar()
-        table_for(Lead, related={Comment: "value", Tag: "value"}, ignore=["id"])
+        table_for(Lead, related={Comment: "value", Tag: "value"}, hide={"id"})
 
     @ui.page("/questions")
     def questions():
         topbar()
-        table_for(Question, related={Answer: "text"}, ignore=["id"], editable=set(["answers", "rejected"]))
+        table_for(Question, related={Answer: "text"}, hide={"id"}, editable={"answers", "rejected"})
 
     ui.run(title="leads", reload=False, show=False, port=6969)
