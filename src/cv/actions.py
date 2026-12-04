@@ -1,5 +1,7 @@
 from asyncio import TaskGroup
 
+from anyio import Event
+
 from cv.agents import apply_agent, search_agent
 from cv.config import Config
 from cv.data.lead import next_lead, save_leads, update_after_apply
@@ -10,15 +12,15 @@ def read_profile():
     with open("cv.typ") as f:
         return f.read()
 
-async def search():
+async def search(stop: Event):
     profile = read_profile()
-    while True:
+    while not stop.is_set():
         result = await search_agent(profile)
         save_leads(result)
 
-async def apply(id: int):
+async def apply(id: int, stop: Event):
     profile = read_profile()
-    while True:
+    while not stop.is_set():
         lead = next_lead()
         if not lead:
             break
@@ -26,15 +28,15 @@ async def apply(id: int):
         update_after_apply(lead.url, result)
 
 
-async def go_apply() -> None:
+async def go_apply(stop: Event) -> None:
     async with TaskGroup() as tg:
         for i in range(threads):
-            tg.create_task(apply(i))
+            tg.create_task(apply(i, stop))
 
-async def go_search() -> None:
+async def go_search(stop: Event) -> None:
     async with TaskGroup() as tg:
         for _ in range(threads):
-            tg.create_task(search())
+            tg.create_task(search(stop))
 
 def init_actions(cfg: Config):
     global threads
