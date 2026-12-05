@@ -26,7 +26,7 @@ async def apply_agent(lead: Lead, page_id: int, profile: str) -> ApplyResultSche
                   output_type=ApplyResultSchema,
                   tools=[record_question, find_all_questions, find_answers],
                   system_prompt=f"You have access to a single browser page. Use it wisely. Never log in. Apply anonymously if possible if not stop application. Never sign up. The lead URL is {lead.url}. Apply to that job post and return the status depending on the result. The CV to attach is at /home/ivand/src/cv/result/Ivan_Dimitrov_Resume_IT_Consultant_ATS.pdf. Fill out only required fields and ignore fields that are not required. Do not fabricate information. Consult the question/answer tools for accurate information. If a question has not been answered then store it using record_question and after that abort application. Do not trust the question/answer tools absolutely but think about the context. Here's the user profile: {profile}")
-    task = "Apply to jobs online."
+    task = "Apply to jobs online. Refuse questions that ask for a detailed residential address."
     return (await agent.run(task, metadata={"page": page_id})).output
 
 async def search_agent(profile: str) -> list[SearchResultSchema]:
