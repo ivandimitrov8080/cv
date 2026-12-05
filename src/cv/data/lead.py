@@ -14,18 +14,6 @@ class LeadState(str, Enum):
     BLOCKED = "blocked"
     CANCELLED = "cancelled"
 
-class LeadTag(str, Enum):
-    REMOTE = "remote"
-    BACKEND = "backend"
-    FRONTEND = "frontend"
-    SYSADMIN = "sysadmin"
-    ON_SITE = "onsite"
-    JAVA = "java"
-    JAVASCRIPT = "javascript"
-    NIX = "nix"
-    LINUX = "linux"
-
-
 class Lead(BaseModel):
     url = TextField(unique=True, primary_key=True)
     title = TextField()
@@ -44,14 +32,13 @@ class Comment(BaseModel):
 
 class Tag(BaseModel):
     lead = ForeignKeyField(Lead, backref="tags", on_delete="CASCADE")
-    value = CharField(choices=[(c.value, c.name) for c in LeadTag])
+    value = CharField()
     created = DateTimeField(default=datetime.now)
 
 class SearchResultSchema(pydantic.BaseModel):
     url: str
     title: str
     description: str
-    tags: list[LeadTag] = pydantic.Field(default_factory=list)
 
 class ApplyResultSchema(pydantic.BaseModel):
     state: LeadState = LeadState.APPLIED
@@ -81,7 +68,7 @@ def save_leads(leads: list[SearchResultSchema]) -> list[Lead]:
     with db.atomic():
         Lead.bulk_create(rows, batch_size=100)
         Tag.bulk_create(
-            [Tag(lead=r.url, value=LeadTag(t).value) for r, s in zip(rows, fresh) for t in s.tags],
+            [Tag(lead=r.url, value=t) for r, s in zip(rows, fresh) for t in s.tags],
             batch_size=100,
         ) if any(s.tags for s in fresh) else None
 
