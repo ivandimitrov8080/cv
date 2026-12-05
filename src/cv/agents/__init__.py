@@ -34,7 +34,7 @@ async def search_agent(profile: str) -> list[SearchResultSchema]:
     agent = Agent(model, model_settings=model_settings,
                   capabilities=read,
                   output_type=list[SearchResultSchema],
-                  system_prompt=f"Avoid the existing lead urls: {existing_leads}. As soon as you find a few return. The point is to not search too much. Avoid job boards and focus on small private companies preferably without an HR department. This might require smart searching not directly findable by querying for jobs. Maybe query for small companies instead and scrape their website to find potential openings. Here is the user profile: {profile}")
+                  system_prompt=f"Avoid the existing lead urls: {existing_leads}. As soon as you find a few return. The point is to not search too much. Here is the user profile: {profile}")
     task = "Search for remote software development jobs online."
     return (await agent.run(task)).output
 
