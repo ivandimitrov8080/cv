@@ -8,3 +8,12 @@ thinking = true
 threads = 1
 request_limit = 150
 cost_limit = 1
+
+[email]
+user = "ivan@idimitrov.dev"
+pass_cmd = "pass vps/mail.idimitrov.dev/ivan@idimitrov.dev"
+host = "idimitrov.dev"
+port = 465
+subject = "Ivan Dimitrov IT Consultant Job Application"
+full_name = "Ivan Dimitrov"
+attachments = ["~/doc/Ivan_Dimitrov_Resume_IT_Consultant_ATS.pdf", "~/doc/Ivan_Dimitrov_Resume_IT_Consultant.pdf"]

@@ -20,9 +20,20 @@ class AgentConfig:
     cost_limit: Decimal | None
 
 @dataclass(frozen=True, config=ConfigDict(extra="forbid"))
+class EmailConfig:
+    user: str
+    pass_cmd: str
+    host: str
+    port: int
+    subject: str
+    full_name: str
+    attachments: list[str]
+
+@dataclass(frozen=True, config=ConfigDict(extra="forbid"))
 class Config:
     data: DataConfig
     agent: AgentConfig
+    email: EmailConfig
 
 def parse_config() -> Config:
     config_file = os.getenv("CV_CONFIG_FILE") or ""

@@ -1,10 +1,8 @@
-from asyncio import run
-from sys import argv
-
-from cv.actions import go_apply, go_search, init_actions
+from cv.actions import init_actions
 from cv.agents import init_agents
 from cv.config import Config, parse_config
 from cv.data import init_db
+from cv.email import init_mail
 from cv.web import serve
 
 cfg: Config
@@ -15,13 +13,8 @@ def setup():
     init_agents(cfg)
     init_db(cfg)
     init_actions(cfg)
+    init_mail(cfg)
 
 def main() -> None:
     setup()
-    match argv[1]:
-        case "apply":
-            run(go_apply())
-        case "app":
-            serve()
-        case _:
-            run(go_search())
+    serve()
