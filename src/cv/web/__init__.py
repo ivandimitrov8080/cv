@@ -54,4 +54,4 @@ def serve() -> None:
         topbar()
         table_for(Question, related={Answer: "text"}, hide={"id"}, editable={"answers", "rejected"})
 
-    ui.run(title="leads", reload=False, show=False, port=6969)
+    ui.run(title="leads", reload=False, show=False, port=6969, dark=True)
